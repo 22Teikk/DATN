@@ -268,5 +268,8 @@ class DashBoardViewModel @Inject constructor(
     fun sendFeedback(feedback: Feedback) = viewModelScope.launch(Dispatchers.IO) {
         feedbackRepository.makeFeedBack(feedback)
     }
+
+    suspend fun getFeedbackByProductID(id: String) = feedbackRepository.getFeedbackByProduct(id)
+
     // Feedback
 }

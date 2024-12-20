@@ -84,6 +84,27 @@
         android:layout_marginHorizontal="@dimen/_10sdp"
         android:layout_height="wrap_content">
 
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/icon_star"/>
+        
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="4.5"
+            android:layout_marginHorizontal="@dimen/_2sdp"
+            android:gravity="center_vertical"
+            android:id="@+id/txtStar"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="4.5"
+            android:textColor="#9796A1"
+            android:gravity="center_vertical"
+            android:id="@+id/txtReviewCount"/>
+
     </LinearLayout>
 
     <LinearLayout

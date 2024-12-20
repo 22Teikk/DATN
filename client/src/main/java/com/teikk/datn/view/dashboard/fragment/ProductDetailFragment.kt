@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.bumptech.glide.Glide
@@ -18,6 +19,7 @@ import com.teikk.datn.databinding.FragmentProductDetailBinding
 import com.teikk.datn.view.dashboard.DashBoardActivity
 import com.teikk.datn.view.dashboard.DashBoardViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class ProductDetailFragment : BaseFragment<FragmentProductDetailBinding>() {
@@ -43,6 +45,22 @@ class ProductDetailFragment : BaseFragment<FragmentProductDetailBinding>() {
                 btnFavorite.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(root.context, R.color.orange))
             } else {
                 btnFavorite.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(root.context, R.color.white))
+            }
+        }
+    }
+
+    override fun initObserver() {
+        with(binding) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val response = viewModel.getFeedbackByProductID(args.product.id)
+                if (response.isSuccessful) {
+                    val feedbacks = response.body()!!
+                    val totalStars = feedbacks.sumOf { it.star } // Tổng giá trị của star
+                    val count = feedbacks.size
+                    val averageStar = if (count > 0) totalStars.toDouble() / count else 0.0 // Tránh chia cho 0
+                    txtStar.text = averageStar.toString()
+                    txtReviewCount.text = "( $count )"
+                }
             }
         }
     }

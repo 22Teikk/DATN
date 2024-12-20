@@ -119,6 +119,8 @@ interface ApiService {
     // Feedback
     @POST("api/v1/feedbacks")
     suspend fun makeFeedback(@Body feedback: Feedback): Response<Feedback>
+    @GET("api/v1/feedbacks/product/{id}")
+    suspend fun getFeedbackByProduct(@Path("id") id: String): Response<List<Feedback>>
     // Feedback
 
 

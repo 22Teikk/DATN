@@ -8,4 +8,5 @@ class FeedBackRepository @Inject constructor(
     private val apiService: ApiService
 ) {
     suspend fun makeFeedBack(feedback: Feedback) = apiService.makeFeedback(feedback)
+    suspend fun getFeedbackByProduct(id: String) = apiService.getFeedbackByProduct(id)
 }
