@@ -2,6 +2,7 @@ package com.teikk.datn.view.dashboard.fragment
 
 import android.content.res.ColorStateList
 import android.util.Log
+import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
@@ -19,6 +20,7 @@ import com.teikk.datn.databinding.FragmentProductDetailBinding
 import com.teikk.datn.view.dashboard.DashBoardActivity
 import com.teikk.datn.view.dashboard.DashBoardViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -32,6 +34,7 @@ class ProductDetailFragment : BaseFragment<FragmentProductDetailBinding>() {
 
     override fun init() {
         (requireActivity() as DashBoardActivity).closeDrawerAndHideBottomNav()
+        viewModel.getFeedbackByProductID(args.product.id)
         val product = args.product
         with(binding) {
             Glide.with(root).load(product.thumbnail).into(imgProduct)
@@ -52,14 +55,17 @@ class ProductDetailFragment : BaseFragment<FragmentProductDetailBinding>() {
     override fun initObserver() {
         with(binding) {
             viewLifecycleOwner.lifecycleScope.launch {
-                val response = viewModel.getFeedbackByProductID(args.product.id)
-                if (response.isSuccessful) {
-                    val feedbacks = response.body()!!
-                    val totalStars = feedbacks.sumOf { it.star } // Tổng giá trị của star
-                    val count = feedbacks.size
-                    val averageStar = if (count > 0) totalStars.toDouble() / count else 0.0 // Tránh chia cho 0
-                    txtStar.text = averageStar.toString()
-                    txtReviewCount.text = "( $count )"
+                viewModel.feedbacks.collectLatest {feedbacks ->
+                    if (feedbacks.isEmpty()) {
+                        layoutReview.visibility = View.GONE
+                    } else {
+                        layoutReview.visibility = View.VISIBLE
+                        val totalStars = feedbacks.sumOf { it.star } // Tổng giá trị của star
+                        val count = feedbacks.size
+                        val averageStar = if (count > 0) totalStars.toDouble() / count else 0.0 // Tránh chia cho 0
+                        txtStar.text = averageStar.toString()
+                        txtReviewCount.text = "( $count )"
+                    }
                 }
             }
         }
@@ -79,6 +85,10 @@ class ProductDetailFragment : BaseFragment<FragmentProductDetailBinding>() {
             btnPlus.setOnClickListener {
                 total++;
                 txtTotal.text = total.toString()
+            }
+            txtSeeReview.setOnClickListener {
+                val direction = ProductDetailFragmentDirections.actionProductDetailFragmentToFeedbackFragment()
+                findNavController().navigate(direction)
             }
             btnFavorite.setSafeOnClickListener {
                 if (args.wishlist != null) {

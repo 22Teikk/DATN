@@ -105,6 +105,17 @@
             android:gravity="center_vertical"
             android:id="@+id/txtReviewCount"/>
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:text="See Review"
+            android:linksClickable="false"
+            android:autoLink="all"
+            android:textColor="@color/orange"
+            android:layout_marginHorizontal="@dimen/_2sdp"
+            android:gravity="center_vertical"
+            android:id="@+id/txtSeeReview"/>
+
     </LinearLayout>
 
     <LinearLayout

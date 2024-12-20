@@ -22,4 +22,5 @@ class UserProfileRepository @Inject constructor(
     suspend fun getUserProfileByID(id: String) = userProfileLocalRepository.getUserProfileByID(id)
     suspend fun deleteUserFromLocal(userProfile: UserProfile) = userProfileLocalRepository.deleteUserProfile(userProfile)
     suspend fun deleteAllUser() = userProfileLocalRepository.deleteAllUsers()
+    suspend fun getUserFeedback(id: String) = userProfileRemoteRepository.getUserProfile(id)
 }

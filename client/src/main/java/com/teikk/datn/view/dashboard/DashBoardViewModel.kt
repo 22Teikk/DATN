@@ -1,6 +1,7 @@
 package com.teikk.datn.view.dashboard
 
 import android.util.Log
+import android.view.View
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -76,6 +77,10 @@ class DashBoardViewModel @Inject constructor(
     val uid: String by lazy {
         sharedPreferenceUtils.getStringValue(UID, "")
     }
+    private val _feedbacks = MutableStateFlow<List<Feedback>>(emptyList())
+    val feedbacks get()= _feedbacks
+    private val _userFeedback = MutableStateFlow<Set<UserProfile>>(emptySet())
+    val userFeedback get()= _userFeedback
     init {
         initData()
         connectSocket()
@@ -269,7 +274,21 @@ class DashBoardViewModel @Inject constructor(
         feedbackRepository.makeFeedBack(feedback)
     }
 
-    suspend fun getFeedbackByProductID(id: String) = feedbackRepository.getFeedbackByProduct(id)
+    fun getFeedbackByProductID(id: String) = viewModelScope.launch(Dispatchers.IO) {
+        val response = feedbackRepository.getFeedbackByProduct(id)
+        if (response.isSuccessful) {
+            val feedbacks = response.body()!!
+            _feedbacks.value = feedbacks
+            if (feedbacks.isNotEmpty()) {
+                feedbacks.forEach {
+                    val user = userProfileRepository.getUserFeedback(it.userId).body()
+                    Log.d("sdfkaskjlfsdhasdjkfads",user.toString())
+                    _userFeedback.value = _userFeedback.value.plus(user!!)
+                    Log.d("sdfkaskjlfsdhasdjkfads",userFeedback.value.toString())
+                }
+            }
+        }
+    }
 
     // Feedback
 }
